@@ -14,7 +14,7 @@ See the saved views of a Base in a tab strip under its toolbar. Select a name to
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-view-tabs/HEAD/docs/view-tabs.png" alt="A task Base with All tasks, In progress and Done view tabs" width="720">
 
-All view tabs, switching, keyboard navigation and wrapping are free, with no view limit. Pro adds pinned views and per-view icons for [$15 one time](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-view-tabs) or [$5 a month](https://github.com/sponsors/theluckystrike?metadata_source=bases-view-tabs). The free version needs no account.
+All view tabs, switching, keyboard navigation and wrapping are free, with no view limit. Pro adds pinned views and per-view icons for [$15 one time](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-view-tabs) or [$5 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-view-tabs). The free version needs no account.
 
 Each saved view gets a tab, in the order written in your Base. Select Done to see that view's rows, filters, sort order and columns. The plugin does not copy the Base.
 
@@ -102,7 +102,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-view-tabs. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-view-tabs&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Bases View Tabs makes no network requests. Sign in uses the GitHub device flow. Bases View Tabs sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

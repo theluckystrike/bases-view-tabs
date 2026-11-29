@@ -196,7 +196,11 @@ export default class BasesViewTabsPlugin extends Plugin {
  async customize(path: string, name: string, change: Partial<Appearance>): Promise<void> {
   if (!this.pro?.isPro()) return;
   const key = preferenceKey(path, name);
-  this.settings.appearances[key] = { pinned: false, icon: '', ...this.settings.appearances[key], ...change };
+  const current = this.settings.appearances[key];
+  this.settings.appearances[key] = {
+   pinned: change.pinned ?? current?.pinned ?? false,
+   icon: change.icon ?? current?.icon ?? '',
+  };
   await this.saveSettings();
   this.refresh();
  }

@@ -1,5 +1,5 @@
-import { PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type App, type Setting, type SettingDefinitionItem } from 'obsidian';
+import { proNoticeKind, renderProValueCard, sponsorsSettingItems } from './license/github-obsidian';
 import { PRO_ONCE_URL, PRO_UI } from './pro';
 import type BasesViewTabsPlugin from './main';
 import { helloSettingItems } from './hello/settings';
@@ -19,6 +19,10 @@ export class BasesViewTabsSettingTab extends PluginSettingTab {
    ...(this.owner.pro?.isPro() ? [] : [{ name: 'Pinned views and icons', render: (setting) => {
     setting.descEl.createEl('a', { text: '$15 one time or $5 a month', href: PRO_ONCE_URL });
    } } satisfies SettingDefinitionItem]),
+   { name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => {
+    setting.settingEl.empty();
+    renderProValueCard(setting.settingEl, { pluginId: 'bases-view-tabs', surface: 'settings', detail: PRO_UI.proSummary });
+   } },
    ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
   ];
  }
