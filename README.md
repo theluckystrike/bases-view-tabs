@@ -88,13 +88,16 @@ All views remain available. Pins and icons stop applying, and names return to fi
 
 Check that Bases is enabled and that you opened a `.base` file with named views. Invalid YAML or duplicate view names hide the strip to avoid selecting the wrong view. Use the native selector while correcting the Base. A future core layout change can also affect the toolbar attachment. If Obsidian does not confirm a requested view switch, the strip hides and shows one notice. Continue with the native selector.
 
-### How does this compare with Base View Switcher?
+## NoteMods Pro
 
-[Base View Switcher](https://github.com/hornatx/base-view-switcher) is a free alternative with custom buttons, icon or text mode, drag ordering and toolbar visibility options. You configure each Base in its settings first. Choose it if you want those controls, including free icons and ordering. Bases View Tabs automatically lists all saved views when you open a Base and adds keyboard navigation and wrapping. Its pins and icons are optional paid conveniences. Neither choice requires TaskNotes.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### How does this compare with Base Views?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-[Base Views](https://github.com/iiz00/obsidian-base-views) offers configurable view lists plus custom table and task list views. Bases View Tabs focuses on existing view renderers, keyboard access and appearance preferences stored outside Base files. You do not need TaskNotes to use it.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
