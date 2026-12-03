@@ -6,7 +6,7 @@ export const SPONSORS: SponsorsConfig = {
 };
 export const PRO_UI = {
 	proSummary: 'Pro adds pinned views and per-view icons.',
-	priceText: '$15 one time or $5 a month. A total payment of $15 meets the payment requirement for Pro.',
+	priceText: '$29 once or $9 a month. A total payment of $29 meets the payment requirement for Pro.',
 };
 export const PRO_ONCE_URL = sponsorUrl({ ...SPONSORS, source: 'bases-view-tabs' });
 
