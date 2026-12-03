@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import vectors from './vectors/bases-view-tabs.json';
-import { tabModel, readViews, keyTarget, normalizeSettings, preferenceKey, movePreferences, planTabs } from '../src/model';
+import { tabModel, readViews, keyTarget, normalizeSettings, preferenceKey, parsePreferenceKey, movePreferences, dropPreferences, planTabs } from '../src/model';
 
 describe('acceptance vectors', () => {
  for (const c of vectors.cases) it(c.name, () => {
@@ -17,6 +17,16 @@ describe('safe Base parsing', () => {
   tabModel(text); expect(text).toContain('# comment\nfilters: status != "done"');
  });
  it('handles a legal YAML alias', () => expect(readViews('label: &n All\nviews: [{name: *n, type: table}]')).toEqual([{ name: 'All', type: 'table' }]));
+ it('strips UTF-8 BOM and handles CRLF line endings', () => {
+  expect(readViews('\uFEFFviews:\r\n  - name: All\r\n    type: table\r\n  - name: Done\r\n    type: cards\r\n')).toEqual([
+   { name: 'All', type: 'table' },
+   { name: 'Done', type: 'cards' },
+  ]);
+ });
+ it('returns empty list for non-string or whitespace-only input', () => {
+  expect(readViews('   \r\n\t  ')).toEqual([]);
+  expect(readViews(null as unknown as string)).toEqual([]);
+ });
 });
 
 describe('keyboard navigation', () => {
@@ -28,6 +38,9 @@ describe('keyboard navigation', () => {
   ['Tab', 0, 3, false, null], ['Enter', 0, 3, false, null],
   ['ArrowDown', 0, 3, false, null], ['Home', 0, 0, false, null],
   ['ArrowRight', 0, 1, false, 0],
+  ['Home', 0, Number.NaN, false, null], ['End', 0, Number.POSITIVE_INFINITY, false, null],
+  ['ArrowRight', Number.NaN, 3, false, null], ['ArrowLeft', Number.POSITIVE_INFINITY, 3, false, null],
+  ['ArrowRight', 0, -2, false, null],
  ] as const)('%s at %s of %s (RTL %s)', (key, at, size, rtl, expected) => expect(keyTarget(key, at, size, rtl)).toBe(expected));
 });
 
@@ -53,5 +66,32 @@ describe('appearance persistence', () => {
   const appearances = Object.fromEntries(['B','C'].map((n) => [preferenceKey('X', n), {pinned: true, icon: ''}]));
   expect(planTabs(views, 'A', appearances, 'X', true).map(t => t.name)).toEqual(['B','C','A']);
   expect(views.map(v => v.name)).toEqual(['A','B','C']);
+ });
+ it('ignores malformed keys during move and drop without throwing', () => {
+  const style = { pinned: true, icon: 'star' };
+  const settings = {
+   wrap: false,
+   rememberView: true,
+   lastViews: {},
+   appearances: {
+    'not-json': style,
+    '[1,2]': style,
+    [preferenceKey('Old/A.base', 'All')]: style,
+    [preferenceKey('Keep/B.base', 'All')]: style,
+   },
+  };
+  expect(parsePreferenceKey('not-json')).toBeNull();
+  expect(parsePreferenceKey(preferenceKey('Old/A.base', 'All'))).toEqual(['Old/A.base', 'All']);
+  expect(movePreferences(settings, 'Old', 'New').appearances).toEqual({
+   [preferenceKey('New/A.base', 'All')]: style,
+   [preferenceKey('Keep/B.base', 'All')]: style,
+  });
+  expect(dropPreferences(settings, 'Old').appearances).toEqual({
+   [preferenceKey('Keep/B.base', 'All')]: style,
+  });
+  expect(dropPreferences(settings, '').appearances).toEqual({
+   [preferenceKey('Old/A.base', 'All')]: style,
+   [preferenceKey('Keep/B.base', 'All')]: style,
+  });
  });
 });

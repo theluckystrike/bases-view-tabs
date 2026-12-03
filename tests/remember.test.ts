@@ -60,6 +60,16 @@ describe('last view store', () => {
   expect(normalizeSettings({ rememberView: false }).rememberView).toBe(false);
   expect(normalizeSettings({ lastViews: { 'A.base': 'Done' } }).lastViews).toEqual({ 'A.base': 'Done' });
  });
+ it('handles non-finite or zero limits and trailing slashes safely', () => {
+  const views = { 'A.base': 'All', 'Old/B.base': 'Done' };
+  expect(normalizeLastViews(views, 0)).toEqual({});
+  expect(normalizeLastViews(views, -5)).toEqual({});
+  expect(normalizeLastViews(views, Number.NaN)).toEqual(views);
+  expect(moveLastViews(views, '', 'New')).toEqual(views);
+  expect(moveLastViews(views, 'Old/', 'New/')).toEqual({ 'A.base': 'All', 'New/B.base': 'Done' });
+  expect(dropLastViews(views, '')).toEqual(views);
+  expect(dropLastViews(views, 'Old/')).toEqual({ 'A.base': 'All' });
+ });
 });
 
 describe('restore decision', () => {

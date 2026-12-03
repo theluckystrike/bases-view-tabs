@@ -28,7 +28,8 @@ export class TabStrip extends Component {
 
  onload(): void {
   this.registerDomEvent(this.el, 'click', (event) => {
-   const button = (event.target as Element).closest<HTMLButtonElement>('button[data-view]');
+   const target = event.target as Node | null;
+   const button = target?.instanceOf(Element) ? target.closest<HTMLButtonElement>('button[data-view]') : null;
    if (button) void this.select(button.dataset.view ?? '');
   });
   this.registerDomEvent(this.el, 'keydown', (event) => {
@@ -43,7 +44,8 @@ export class TabStrip extends Component {
    // Manual activation: Enter or Space activates the focused native button.
   });
   this.registerDomEvent(this.el, 'contextmenu', (event) => {
-   const button = (event.target as Element).closest<HTMLButtonElement>('button[data-view]');
+   const target = event.target as Node | null;
+   const button = target?.instanceOf(Element) ? target.closest<HTMLButtonElement>('button[data-view]') : null;
    const tab = this.tabs.find((t) => t.name === button?.dataset.view);
    if (!tab) return;
    event.preventDefault();
@@ -101,7 +103,8 @@ export class TabStrip extends Component {
  }
 
  private render(): void {
-  const focused = this.el.contains(this.el.ownerDocument.activeElement) ? (this.el.ownerDocument.activeElement as HTMLElement).dataset.view : null;
+  const activeEl = this.el.ownerDocument.activeElement;
+  const focused = activeEl && this.el.contains(activeEl) ? (activeEl as HTMLElement).dataset?.view ?? null : null;
   this.el.empty();
   this.el.toggleClass('bvt-wrap', this.owner.settings.wrap);
   this.el.hidden = this.tabs.length === 0;
@@ -121,7 +124,7 @@ export class TabStrip extends Component {
  }
 
  async select(name: string): Promise<void> {
-  if (this.disposed || this.disabled || this.switching) return;
+  if (!name || this.disposed || this.disabled || this.switching) return;
   this.switching = true;
   try {
    if (!readViews(await this.owner.app.vault.cachedRead(this.file)).some((v) => v.name === name) || this.disposed) return;

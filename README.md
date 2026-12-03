@@ -14,7 +14,7 @@ See the saved views of a Base in a tab strip under its toolbar. Select a name to
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-view-tabs/HEAD/docs/view-tabs.png" alt="A task Base with All tasks, In progress and Done view tabs" width="720">
 
-All view tabs, switching, keyboard navigation and wrapping are free, with no view limit. Pro adds pinned views and per-view icons for [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-view-tabs) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-view-tabs). The free version needs no account.
+All view tabs, switching, keyboard navigation and wrapping are free, with no view limit. Pro adds pinned views and per-view icons for [$29 once](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-view-tabs) or [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=bases-view-tabs). The free version needs no account.
 
 Each saved view gets a tab, in the order written in your Base. Select Done to see that view's rows, filters, sort order and columns. The plugin does not copy the Base.
 
@@ -97,7 +97,8 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | Free | $0 | Core features with no account required |
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
-Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/), browse [free NoteMods tools](https://notemods.com/tools/), or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

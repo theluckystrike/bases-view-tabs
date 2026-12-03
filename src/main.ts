@@ -1,7 +1,7 @@
 import { Plugin, FileView, debounce, type WorkspaceLeaf } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { createGitHubSponsors } from './license/github-obsidian';
-import { DEFAULT_SETTINGS, normalizeSettings, movePreferences, preferenceKey, readViews, type Appearance, type TabSettings } from './model';
+import { DEFAULT_SETTINGS, dropPreferences, normalizeSettings, movePreferences, preferenceKey, readViews, type Appearance, type TabSettings } from './model';
 import { dropLastViews, moveLastViews, movedPath, rememberView, restoreTarget } from './remember';
 import { BasesViewTabsSettingTab } from './settings';
 import { SPONSORS } from './pro';
@@ -36,6 +36,7 @@ export default class BasesViewTabsPlugin extends Plugin {
    // First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
    setupHello(this, WHATS_NEW);
   await this.loadSettings();
+  if (this.stopped) return;
   this.pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
   this.pro.init();
   this.settingTab = new BasesViewTabsSettingTab(this.app, this);
@@ -74,15 +75,9 @@ export default class BasesViewTabsPlugin extends Plugin {
    scan();
   }));
   this.registerEvent(this.app.vault.on('delete', (file) => {
-   const keys = Object.keys(this.settings.appearances).filter((key) => {
-    const [path] = JSON.parse(key) as [string, string];
-    return path === file.path || path.startsWith(`${file.path}/`);
-   });
-   const lastViews = dropLastViews(this.settings.lastViews, file.path);
-   const dropped = Object.keys(lastViews).length !== Object.keys(this.settings.lastViews).length;
-   if (keys.length || dropped) {
-    for (const key of keys) delete this.settings.appearances[key];
-    this.settings.lastViews = lastViews;
+   const next = { ...dropPreferences(this.settings, file.path), lastViews: dropLastViews(this.settings.lastViews, file.path) };
+   if (JSON.stringify(next) !== JSON.stringify(this.settings)) {
+    this.settings = next;
     void this.saveSettings();
    }
    scan();
@@ -180,7 +175,7 @@ export default class BasesViewTabsPlugin extends Plugin {
    if (target) await leaf.setViewState({ ...state, state: { ...state.state, viewName: target } });
   } catch { /* Core Bases keeps the view that it selected. */ }
   finally {
-   if (this.opens.get(leaf) === open) { open.view = baseState(leaf).view; open.ready = true; }
+   if (!this.stopped && this.opens.get(leaf) === open) { open.view = baseState(leaf).view; open.ready = true; }
   }
  }
 

@@ -22,6 +22,18 @@ describe('plugin preferences and Pro boundaries', () => {
   expect(p.settings.appearances[preferenceKey('A.base', 'All')]).toEqual({ pinned: true, icon: 'star' });
  });
  it('stopped plugins cannot scan or add strips', () => { const p = plugin(); p.onunload(); expect(() => p.scan()).not.toThrow(); });
+ it('aborts onload setup if onunload fires while loadSettings is pending', async () => {
+  const p = plugin();
+  let resolveLoad!: (data: unknown) => void;
+  vi.spyOn(p, 'loadData').mockImplementation(() => new Promise((r) => { resolveLoad = r; }));
+  const addTab = vi.spyOn(p, 'addSettingTab');
+  const loading = p.onload();
+  p.onunload();
+  resolveLoad({});
+  await loading;
+  expect(addTab).not.toHaveBeenCalled();
+  expect(p.pro).toBeNull();
+ });
  it('observes only Base containers and removes strips on close or disable', async () => {
   const app = App.createConfigured__({files:{'A.base':'views: [{name: All, type: table}]'}});
   const p = new BasesViewTabsPlugin(app as never, manifest as never);
