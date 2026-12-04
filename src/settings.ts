@@ -21,7 +21,16 @@ export class BasesViewTabsSettingTab extends PluginSettingTab {
    } } satisfies SettingDefinitionItem]),
    { name: 'Pro catalog value', visible: () => !this.owner.pro || proNoticeKind(this.owner.pro) === 'pitch', render: (setting: Setting) => {
     setting.settingEl.empty();
-    renderProValueCard(setting.settingEl, { pluginId: 'bases-view-tabs', surface: 'settings', detail: PRO_UI.proSummary });
+    renderProValueCard(setting.settingEl, {
+     pluginId: 'bases-view-tabs',
+     surface: 'settings',
+     detail: PRO_UI.proSummary,
+     proFeatures: [
+      'Pin priority views to the start of the tab strip from any tab menu',
+      'Assign per-view icons (table, list, calendar, columns, star, checks, briefcase)',
+      'Keep separate pin and icon styles per Base file, preserved across file renames',
+     ],
+    });
    } },
    ...(this.owner.pro ? sponsorsSettingItems(this.owner.pro, PRO_UI) : []),
   ];
