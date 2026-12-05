@@ -145,5 +145,20 @@ describe('tab strip integration', () => {
   expect(panel.getAttribute('aria-labelledby')).toBe(strip.el.querySelector('[aria-selected="true"]')?.id);
   strip.unload(); expect(panel.hasAttribute('role')).toBe(false); expect(panel.hasAttribute('id')).toBe(false);
  });
+ it('keeps the first tab focusable when no active view matches and scrolls on arrow navigation', async () => {
+  const {strip,leaf} = setup();
+  vi.spyOn(leaf,'getViewState').mockReturnValue({type:'bases',state:{file:'Tasks.base',viewName:'Missing'}});
+  await strip.refresh();
+  const buttons = Array.from(strip.el.querySelectorAll<HTMLButtonElement>('button[data-view]'));
+  expect(buttons[0]?.getAttribute('tabindex')).toBe('0');
+  expect(buttons[1]?.getAttribute('tabindex')).toBe('-1');
+  const scrollIntoView = vi.fn();
+  buttons[1]!.scrollIntoView = scrollIntoView;
+  strip.focus();
+  expect(document.activeElement).toBe(buttons[0]);
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+  expect(document.activeElement).toBe(buttons[1]);
+  expect(scrollIntoView).toHaveBeenCalledWith({block:'nearest',inline:'nearest'});
+ });
 
 });

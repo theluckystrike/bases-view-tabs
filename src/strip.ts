@@ -40,7 +40,9 @@ export class TabStrip extends Component {
    const next = keyTarget(event.key, index, buttons.length, rtl);
    if (next === null) return;
    event.preventDefault();
-   buttons[next]?.focus();
+   const nextButton = buttons[next];
+   nextButton?.focus();
+   nextButton?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
    // Manual activation: Enter or Space activates the focused native button.
   });
   this.registerDomEvent(this.el, 'contextmenu', (event) => {
@@ -108,19 +110,22 @@ export class TabStrip extends Component {
   this.el.empty();
   this.el.toggleClass('bvt-wrap', this.owner.settings.wrap);
   this.el.hidden = this.tabs.length === 0;
-  for (const tab of this.tabs) {
-   const button = this.el.createEl('button', { cls: 'bvt-tab', attr: { type: 'button', role: 'tab', 'data-view': tab.name, 'aria-selected': String(tab.active), 'aria-label': tab.name, tabindex: tab.active ? '0' : '-1' } });
+  const hasActive = this.tabs.some((t) => t.active);
+  this.tabs.forEach((tab, index) => {
+   const isEntry = tab.active || (!hasActive && index === 0);
+   const button = this.el.createEl('button', { cls: 'bvt-tab', attr: { type: 'button', role: 'tab', 'data-view': tab.name, 'aria-selected': String(tab.active), 'aria-label': tab.name, tabindex: isEntry ? '0' : '-1' } });
    if (tab.pinned) setIcon(button.createSpan({ cls: 'bvt-icon', attr: { 'aria-hidden': 'true' } }), 'pin');
    if (tab.icon) setIcon(button.createSpan({ cls: 'bvt-icon', attr: { 'aria-hidden': 'true' } }), tab.icon);
    button.createSpan({ text: tab.name });
    setTooltip(button, `${tab.name} (${tab.type})`);
    if (this.panel) {
-    button.id = `${this.panel.id}-tab-${this.tabs.indexOf(tab)}`;
+    button.id = `${this.panel.id}-tab-${index}`;
     button.setAttribute('aria-controls', this.panel.id);
     if (tab.active) this.panel.setAttribute('aria-labelledby', button.id);
    }
+   if (tab.active) button.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
    if (focused === tab.name) button.focus();
-  }
+  });
  }
 
  async select(name: string): Promise<void> {
@@ -160,6 +165,10 @@ export class TabStrip extends Component {
   return menu;
  }
 
- focus(): void { this.el.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus(); }
+ focus(): void {
+  const target = this.el.querySelector<HTMLButtonElement>('[aria-selected="true"]') ?? this.el.querySelector<HTMLButtonElement>('button[data-view]');
+  target?.focus();
+  target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+ }
  onunload(): void { this.disposed = true; this.revision++; this.openMenu?.hide(); this.openMenu = null; this.restorePanel?.(); this.restorePanel = null; const slot = this.el.parentElement; this.el.remove(); if (slot?.classList.contains('notemods-bases-controls') && !slot.childElementCount) slot.remove(); }
 }
