@@ -6,6 +6,7 @@ import type BasesViewTabsPlugin from './main';
 /** Core DOM attachment is isolated here; switching uses WorkspaceLeaf.setViewState. */
 export class TabStrip extends Component {
  readonly el: HTMLElement;
+ private readonly statusEl: HTMLSpanElement;
  private signature = '';
  private revision = 0;
  private disposed = false;
@@ -23,6 +24,7 @@ export class TabStrip extends Component {
   this.el.setAttribute('role', 'tablist');
   this.el.setAttribute('aria-label', `${file.basename} views`);
   this.el.setAttribute('aria-orientation', 'horizontal');
+  this.statusEl = header.createSpan({ cls: 'bvt-sr-only', attr: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' } });
   this.mount();
  }
 
@@ -36,13 +38,24 @@ export class TabStrip extends Component {
    const buttons = Array.from(this.el.querySelectorAll<HTMLButtonElement>('button[data-view]'));
    const index = buttons.findIndex((b) => b === event.target);
    if (index < 0) return;
+   if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+    const button = buttons[index];
+    const tab = this.tabs.find((t) => t.name === button?.dataset.view);
+    if (!button || !tab) return;
+    event.preventDefault();
+    const rect = button.getBoundingClientRect();
+    this.menu(tab).showAtPosition({ x: Math.round(rect.left), y: Math.round(rect.bottom) });
+    return;
+   }
    const rtl = this.el.ownerDocument.defaultView?.getComputedStyle(this.el).direction === 'rtl';
    const next = keyTarget(event.key, index, buttons.length, rtl);
    if (next === null) return;
    event.preventDefault();
    const nextButton = buttons[next];
-   nextButton?.focus();
-   nextButton?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+   if (!nextButton) return;
+   for (const button of buttons) button.setAttribute('tabindex', button === nextButton ? '0' : '-1');
+   nextButton.focus();
+   nextButton.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
    // Manual activation: Enter or Space activates the focused native button.
   });
   this.registerDomEvent(this.el, 'contextmenu', (event) => {
@@ -65,6 +78,12 @@ export class TabStrip extends Component {
    this.header.insertAdjacentElement('afterend', slot);
   }
   if (!this.el.isConnected || this.el.parentElement !== slot) slot.appendChild(this.el);
+  if (!this.statusEl.isConnected || this.statusEl.parentElement !== slot) slot.appendChild(this.statusEl);
+ }
+
+ private announce(message: string): void {
+  this.statusEl.textContent = '';
+  this.statusEl.textContent = message;
  }
 
  private bindPanel(): void {
@@ -93,6 +112,8 @@ export class TabStrip extends Component {
    const state = this.leaf.getViewState();
    const selected = typeof state.state?.viewName === 'string' ? state.state.viewName : '';
    this.tabs = planTabs(readViews(text), selected, this.owner.settings.appearances, this.file.path, this.owner.pro?.isPro() ?? false);
+   const label = `${this.file.basename} views`;
+   if (this.el.getAttribute('aria-label') !== label) this.el.setAttribute('aria-label', label);
    const signature = JSON.stringify([this.tabs, this.owner.settings.wrap]);
    this.mount();
    this.bindPanel();
@@ -113,7 +134,7 @@ export class TabStrip extends Component {
   const hasActive = this.tabs.some((t) => t.active);
   this.tabs.forEach((tab, index) => {
    const isEntry = tab.active || (!hasActive && index === 0);
-   const button = this.el.createEl('button', { cls: 'bvt-tab', attr: { type: 'button', role: 'tab', 'data-view': tab.name, 'aria-selected': String(tab.active), 'aria-label': tab.name, tabindex: isEntry ? '0' : '-1' } });
+   const button = this.el.createEl('button', { cls: 'bvt-tab', attr: { type: 'button', role: 'tab', 'data-view': tab.name, 'aria-selected': String(tab.active), 'aria-label': tab.pinned ? `${tab.name}, pinned` : tab.name, tabindex: isEntry ? '0' : '-1' } });
    if (tab.pinned) setIcon(button.createSpan({ cls: 'bvt-icon', attr: { 'aria-hidden': 'true' } }), 'pin');
    if (tab.icon) setIcon(button.createSpan({ cls: 'bvt-icon', attr: { 'aria-hidden': 'true' } }), tab.icon);
    button.createSpan({ text: tab.name });
@@ -144,6 +165,7 @@ export class TabStrip extends Component {
     new Notice('Could not switch this base view. Use the native view menu.');
     return;
    }
+   this.announce(`Switched to ${name} view`);
    await this.refresh();
   } catch { new Notice('Could not switch this base view. Use the native view menu.'); }
   finally { this.switching = false; }
@@ -170,5 +192,5 @@ export class TabStrip extends Component {
   target?.focus();
   target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
  }
- onunload(): void { this.disposed = true; this.revision++; this.openMenu?.hide(); this.openMenu = null; this.restorePanel?.(); this.restorePanel = null; const slot = this.el.parentElement; this.el.remove(); if (slot?.classList.contains('notemods-bases-controls') && !slot.childElementCount) slot.remove(); }
+ onunload(): void { this.disposed = true; this.revision++; this.openMenu?.hide(); this.openMenu = null; this.restorePanel?.(); this.restorePanel = null; const slot = this.el.parentElement; this.el.remove(); this.statusEl.remove(); if (slot?.classList.contains('notemods-bases-controls') && !slot.childElementCount) slot.remove(); }
 }

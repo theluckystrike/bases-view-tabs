@@ -158,7 +158,45 @@ describe('tab strip integration', () => {
   expect(document.activeElement).toBe(buttons[0]);
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
   expect(document.activeElement).toBe(buttons[1]);
+  expect(buttons[0]?.getAttribute('tabindex')).toBe('-1');
+  expect(buttons[1]?.getAttribute('tabindex')).toBe('0');
   expect(scrollIntoView).toHaveBeenCalledWith({block:'nearest',inline:'nearest'});
+ });
+ it('opens the tab context menu from keyboard Shift+F10 and ContextMenu keys', async () => {
+  const {strip} = setup(); await strip.refresh();
+  const showAtPosition = vi.fn();
+  const fakeMenu = { showAtPosition, hide: vi.fn() };
+  const menuSpy = vi.spyOn(strip, 'menu').mockReturnValue(fakeMenu as never);
+  const first = strip.el.querySelector<HTMLButtonElement>('button[data-view="All"]')!;
+  first.getBoundingClientRect = () => ({ left: 24, bottom: 56 } as DOMRect);
+  first.focus();
+  first.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }));
+  expect(menuSpy).toHaveBeenCalledWith(expect.objectContaining({ name: 'All' }));
+  expect(showAtPosition).toHaveBeenCalledWith({ x: 24, y: 56 });
+  first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }));
+  expect(showAtPosition).toHaveBeenCalledTimes(2);
+ });
+ it('announces view switches in a polite live region and removes it on unload', async () => {
+  const {strip} = setup(); await strip.refresh();
+  const status = strip.el.parentElement?.querySelector('[role="status"]');
+  expect(status?.getAttribute('aria-live')).toBe('polite');
+  await strip.select('Done');
+  expect(status?.textContent).toBe('Switched to Done view');
+  strip.unload();
+  expect(document.querySelector('[role="status"]')).toBeNull();
+ });
+ it('updates tablist aria-label after file rename and marks pinned tabs in aria-label', async () => {
+  const {strip, file, owner} = setup();
+  owner.pro = { isPro: () => true } as never;
+  owner.settings.appearances[JSON.stringify(['Tasks.base', 'Done'])] = { pinned: true, icon: '' };
+  await strip.refresh();
+  const pinnedTab = strip.el.querySelector<HTMLButtonElement>('button[data-view="Done"]');
+  expect(pinnedTab?.getAttribute('aria-label')).toBe('Done, pinned');
+  const unpinnedTab = strip.el.querySelector<HTMLButtonElement>('button[data-view="All"]');
+  expect(unpinnedTab?.getAttribute('aria-label')).toBe('All');
+  file.basename = 'Projects';
+  await strip.refresh();
+  expect(strip.el.getAttribute('aria-label')).toBe('Projects views');
  });
 
 });
