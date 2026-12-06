@@ -3,10 +3,14 @@ import { Setting } from 'obsidian';
 import { App } from 'obsidian-test-mocks/obsidian';
 import {
 	PRO_BRAT_CTA_TEXT,
+	PRO_MONTHLY_CHECKOUT_URL,
 	PRO_SPONSOR_CHECKOUT_URL,
 	PRO_VALUE_ACTIVATION_NOTE,
 	PRO_VALUE_CTA_TEXT,
 	PRO_VALUE_HEADLINE,
+	PRO_VALUE_MONTHLY_CTA_ARIA_LABEL,
+	PRO_VALUE_MONTHLY_CTA_TEXT,
+	PRO_VALUE_PRIMARY_CTA_ARIA_LABEL,
 	PRO_VALUE_PRIMARY_CTA_TEXT,
 } from '../src/license/github-obsidian';
 import BasesViewTabsPlugin from '../src/main';
@@ -42,7 +46,17 @@ describe('ProValueCard in settings', () => {
 
 		const primary = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primary?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
+		expect(primary?.getAttribute('href')).toContain('tier_id=690565');
+		expect(primary?.getAttribute('href')).toContain('frequency=one-time');
 		expect(primary?.textContent).toBe(PRO_VALUE_PRIMARY_CTA_TEXT);
+		expect(primary?.getAttribute('aria-label')).toBe(PRO_VALUE_PRIMARY_CTA_ARIA_LABEL);
+
+		const secondary = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-secondary');
+		expect(secondary?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(secondary?.getAttribute('href')).toContain('tier_id=690564');
+		expect(secondary?.getAttribute('href')).toContain('frequency=recurring');
+		expect(secondary?.textContent).toBe(PRO_VALUE_MONTHLY_CTA_TEXT);
+		expect(secondary?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_CTA_ARIA_LABEL);
 
 		const compare = setting.settingEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(compare?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=bases-view-tabs&s=settings');
