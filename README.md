@@ -2,11 +2,11 @@
 
 See the saved views of a Base in a tab strip under its toolbar. Select a name to change views in one click. Keep the view names in sight while you compare open tasks, finished work or different layouts of the same notes.
 
-## Quick start
+## 30-second workflow quickstart
 
-1. Open an existing `.base` file. If it has saved views, their names appear under the toolbar.
-2. Add and configure views through the native view menu, then use the strip for daily navigation.
-3. Select one name to change the active view.
+1. Enable Bases and Bases View Tabs in Obsidian Settings, then open any `.base` file that already has two or more saved views.
+2. Click any view name in the tab strip below the Base toolbar to switch filters, columns, and sort orders in one click.
+3. Run `Focus the view tabs` from the command palette to move across views with Left and Right arrow keys, or turn on Wrap tabs in settings for narrow panes.
 
 ## Features
 
@@ -124,12 +124,6 @@ To build the exported source, run `npm ci`, `npm run build` and `npm test`. Test
 
 MIT
 
-## Thirty-second quickstart
-
-1. Open Obsidian Settings, select Community plugins, and enable Bases View Tabs.
-2. Open the Bases View Tabs settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
-
 ## Free and Pro comparison
 
 | Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
@@ -143,3 +137,7 @@ MIT
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a workflow beyond off-the-shelf plugins, [NoteMods Custom](https://notemods.com/custom/) builds private Obsidian plugins with fixed scopes ($199 tweak, $999 sprint, or $9,999 same-day dedicated build). If you only want Pro features across every NoteMods plugin, [NoteMods Pro](https://notemods.com/pro/) covers the full catalog for $9/mo monthly or $29 lifetime.
