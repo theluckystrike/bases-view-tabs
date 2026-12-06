@@ -198,5 +198,24 @@ describe('tab strip integration', () => {
   await strip.refresh();
   expect(strip.el.getAttribute('aria-label')).toBe('Projects views');
  });
+ it('cycles next and previous views in tab order with wraparound and respects single-view bases', async () => {
+  const {strip, getState} = setup();
+  await strip.refresh();
+  expect(strip.canCycle()).toBe(true);
+  await strip.step(1);
+  expect(getState().state.viewName).toBe('Done');
+  await strip.step(1);
+  expect(getState().state.viewName).toBe('<b>Text</b>');
+  await strip.step(1);
+  expect(getState().state.viewName).toBe('All');
+  await strip.step(-1);
+  expect(getState().state.viewName).toBe('<b>Text</b>');
+
+  const single = setup('views: [{name: Only, type: table}]');
+  await single.strip.refresh();
+  expect(single.strip.canCycle()).toBe(false);
+  await single.strip.step(1);
+  expect(single.setViewState).not.toHaveBeenCalled();
+ });
 
 });

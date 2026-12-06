@@ -1,10 +1,10 @@
 {
 	"id": "bases-view-tabs",
 	"name": "Bases View Tabs",
-	"version": "1.3.12",
+	"version": "1.4.0",
 	"changes": [
-		"Added a clear side-by-side $29 lifetime one-time and $9/mo monthly (cancel anytime) GitHub Sponsors choice in the settings Pro card with accessible labels.",
-		"Clarified the one-time lifetime and monthly sponsorship options in the README."
+		"Added Switch to next view and Switch to previous view commands for one-step view cycling in the active Base pane.",
+		"Cycling follows the rendered tab order, including pinned views, and wraps cleanly at both ends."
 	],
 	"tip": "Assign a hotkey to Focus the view tabs in the Hotkeys settings. Then press it and use the arrow keys to pick a view.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases View Tabs is one of over 100 small plugins that I make. Thank you for using it with your Bases.",

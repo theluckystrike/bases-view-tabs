@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import vectors from './vectors/bases-view-tabs.json';
-import { tabModel, readViews, keyTarget, normalizeSettings, preferenceKey, parsePreferenceKey, movePreferences, dropPreferences, planTabs } from '../src/model';
+import { tabModel, readViews, keyTarget, adjacentTab, normalizeSettings, preferenceKey, parsePreferenceKey, movePreferences, dropPreferences, planTabs } from '../src/model';
 
 describe('acceptance vectors', () => {
  for (const c of vectors.cases) it(c.name, () => {
@@ -42,6 +42,19 @@ describe('keyboard navigation', () => {
   ['ArrowRight', Number.NaN, 3, false, null], ['ArrowLeft', Number.POSITIVE_INFINITY, 3, false, null],
   ['ArrowRight', 0, -2, false, null],
  ] as const)('%s at %s of %s (RTL %s)', (key, at, size, rtl, expected) => expect(keyTarget(key, at, size, rtl)).toBe(expected));
+ it('picks adjacent tabs with wraparound and returns null for fewer than two tabs', () => {
+  const tabs = [
+   { name: 'Pinned', type: 'table', active: false, pinned: true, icon: '' },
+   { name: 'All', type: 'table', active: true, pinned: false, icon: '' },
+   { name: 'Done', type: 'cards', active: false, pinned: false, icon: '' },
+  ];
+  expect(adjacentTab(tabs, 1)?.name).toBe('Done');
+  expect(adjacentTab(tabs, -1)?.name).toBe('Pinned');
+  expect(adjacentTab([{ ...tabs[0]!, active: true }, { ...tabs[1]!, active: false }, tabs[2]!], -1)?.name).toBe('Done');
+  expect(adjacentTab([tabs[0]!, { ...tabs[1]!, active: false }, { ...tabs[2]!, active: true }], 1)?.name).toBe('Pinned');
+  expect(adjacentTab([], 1)).toBeNull();
+  expect(adjacentTab([tabs[1]!], 1)).toBeNull();
+ });
 });
 
 describe('appearance persistence', () => {

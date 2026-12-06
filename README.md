@@ -26,7 +26,7 @@ The selected name uses your theme's accent color. Empty or invalid view lists ha
 
 Run Focus the view tabs from the command palette, or press Tab until the selected view has focus. Left and Right move focus through the names. Home goes to the first tab, and End goes to the last. Press Enter or Space to select the focused view. Moving focus alone does not change the table.
 
-Navigation wraps at either end. Arrow direction follows right-to-left interfaces. The strip exposes a tab list and a selected state to assistive technology. No hotkey is assigned by default; you can assign one to the focus command in Obsidian's Hotkeys settings.
+Navigation wraps at either end. Arrow direction follows right-to-left interfaces. The strip exposes a tab list and a selected state to assistive technology. You can also run Switch to next view or Switch to previous view from the command palette to cycle through views in tab order with a single command. No hotkey is assigned by default; you can assign hotkeys to the focus and cycling commands in Obsidian's Hotkeys settings.
 
 ### Fit a narrow pane
 

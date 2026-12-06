@@ -1,5 +1,5 @@
 import { Component, Menu, Notice, setIcon, setTooltip, type TFile, type WorkspaceLeaf } from 'obsidian';
-import { ICONS, keyTarget, planTabs, readViews, type Appearance, type TabInfo } from './model';
+import { adjacentTab, ICONS, keyTarget, planTabs, readViews, type Appearance, type TabInfo } from './model';
 import { PRO_LEAD, proNotice } from './pro';
 import type BasesViewTabsPlugin from './main';
 
@@ -191,6 +191,15 @@ export class TabStrip extends Component {
   const target = this.el.querySelector<HTMLButtonElement>('[aria-selected="true"]') ?? this.el.querySelector<HTMLButtonElement>('button[data-view]');
   target?.focus();
   target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+ }
+
+ canCycle(): boolean {
+  return !this.disposed && !this.disabled && !this.el.hidden && this.tabs.length > 1;
+ }
+
+ async step(direction: 1 | -1): Promise<void> {
+  const target = adjacentTab(this.tabs, direction);
+  if (target) await this.select(target.name);
  }
  onunload(): void { this.disposed = true; this.revision++; this.openMenu?.hide(); this.openMenu = null; this.restorePanel?.(); this.restorePanel = null; const slot = this.el.parentElement; this.el.remove(); this.statusEl.remove(); if (slot?.classList.contains('notemods-bases-controls') && !slot.childElementCount) slot.remove(); }
 }

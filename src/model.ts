@@ -76,6 +76,15 @@ export function keyTarget(key: string, index: number, length: number, rtl = fals
 	return ((Math.trunc(index) + step) % size + size) % size;
 }
 
+/** Returns the next or previous tab in rendered order, wrapping at the ends. Returns null when fewer than two tabs exist. */
+export function adjacentTab(tabs: readonly TabInfo[], step: 1 | -1): TabInfo | null {
+	if (tabs.length < 2) return null;
+	const activeIndex = tabs.findIndex((t) => t.active);
+	const current = activeIndex >= 0 ? activeIndex : 0;
+	const next = ((current + step) % tabs.length + tabs.length) % tabs.length;
+	return tabs[next] ?? null;
+}
+
 export function movePreferences(settings: TabSettings, oldPath: string, newPath: string): TabSettings {
 	const appearances: Record<string, Appearance> = {};
 	for (const [key, value] of Object.entries(settings.appearances)) {

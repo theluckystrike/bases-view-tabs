@@ -43,13 +43,29 @@ export default class BasesViewTabsPlugin extends Plugin {
   this.addSettingTab(this.settingTab);
   this.register(this.pro.onChange(() => { this.settingTab?.update(); this.refresh(); }));
   this.addCommand({ id: 'focus-view-tabs', name: 'Focus the view tabs', checkCallback: (checking) => {
-   const leaf = this.app.workspace.getActiveViewOfType(FileView)?.leaf;
-   const strip = leaf ? this.strips.get(leaf) : undefined;
+   const strip = this.activeStrip();
    if (!strip || strip.el.hidden) return false;
    if (!checking) strip.focus();
    return true;
   } });
+  this.addCommand({ id: 'next-view', name: 'Switch to next view', checkCallback: (checking) => {
+   const strip = this.activeStrip();
+   if (!strip || !strip.canCycle()) return false;
+   if (!checking) void strip.step(1);
+   return true;
+  } });
+  this.addCommand({ id: 'previous-view', name: 'Switch to previous view', checkCallback: (checking) => {
+   const strip = this.activeStrip();
+   if (!strip || !strip.canCycle()) return false;
+   if (!checking) void strip.step(-1);
+   return true;
+  } });
   this.app.workspace.onLayoutReady(() => this.start());
+ }
+
+ private activeStrip(): TabStrip | undefined {
+  const leaf = this.app.workspace.getActiveViewOfType(FileView)?.leaf;
+  return leaf ? this.strips.get(leaf) : undefined;
  }
 
  private start(): void {
